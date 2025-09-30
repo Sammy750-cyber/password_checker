@@ -16,13 +16,14 @@ def main():
     p = argparse.ArgumentParser(description="Password strength checker")
     p.add_argument("--wordlist", help="path to a wordlist for dictionary checks", default=None)
     p.add_argument("--hibp", action="store_true", help="enable HaveIBeenPwned check")
+    p.add_argument("--zxcvbn", action="store_true", help="Zxcvbn (optional), use for more integrity checks")
     args = p.parse_args()
 
     wordlist = []
     if args.wordlist:
         wordlist = load_wordlist(args.wordlist)
 
-    checker = PasswordChecker(common_wordlist=wordlist, hibp_enabled=args.hibp)
+    checker = PasswordChecker(common_wordlist=wordlist, hibp_enabled=args.hibp,zxcvbn_enabled=args.zxcvbn)
 
     # get password without echo
     pw = getpass("Enter password to evaluate: ")
@@ -46,6 +47,13 @@ def main():
         print("Notes:")
         for r in report["reasons"]:
             print(" -", r)
+    
+    if report["zxcvbn"]["enabled"]:
+        analysis = report["zxcvbn"]["analysis"]
+        print("\n--- Password Analysis ZXCVBN---")
+        print(f"zxcvbn score (0-4): {analysis['zxcvbn_score']}")
+        print(f"Feedback: {analysis['zxcvbn_feedback']}")
+        print(f"Crack times: {analysis['crack_times']}")
 
 if __name__ == "__main__":
     while True:

@@ -4,6 +4,8 @@ A simple, privacy-first **Password Strength Checker** implemented in Python. The
 
 > ⚠️ **Privacy note:** The tool never sends full plaintext passwords to external services. If HIBP integration is enabled, the implementation uses the HIBP k-anonymity `/range` API and only sends the first 5 characters of the SHA1 hash.
 
+![alt text](screenshots/test1.png)
+
 ---
 
 ## Features
@@ -33,6 +35,7 @@ pip install -r requirements.txt
 ```
 requests
 pytest
+zxcvbn
 ```
 
 > The `requests` dependency is only required if you enable HIBP checking.
@@ -42,7 +45,7 @@ pytest
 ## Files
 
 - `password_checker.py` — main library (class `PasswordChecker`)
-- `cli.py` — simple command-line wrapper for interactive evaluation
+- `main.py` — simple command-line wrapper for interactive evaluation and also the entry point
 - `tests/test_checker.py` — example pytest tests
 - `small_wordlist.txt` (optional) — example wordlist for dictionary checks
 - `requirements.txt` — dependencies
@@ -72,6 +75,7 @@ print(report)
 - `is_repeated_pattern`: bool
 - `dictionary_matches`: list[str]
 - `hibp`: {enabled: bool, pwned: bool, count: int}
+- `zxcvbn`: {enabled: bool, analysis}
 - `score`: int (0–100)
 - `rating`: str (Very Weak / Weak / Good / Strong)
 - `reasons`: list[str]
@@ -82,10 +86,12 @@ print(report)
 Run the interactive CLI to evaluate a password (it will not echo the password):
 
 ```bash
-python3 cli.py --wordlist small_wordlist.txt --hibp
+python3 main.py --wordlist small_wordlist.txt --hibp --zxcvbn
 ```
 
-If you enable `--hibp`, the tool will perform a k-anonymity query to HIBP to check whether the password appears in public breaches.
+include a screenshot tomorrow:::::
+
+If you enable `--hibp`, the tool will perform a k-anonymity query to HIBP to check whether the password appears in public breaches and if you enable `zxcvbn`, the tool will use zxcvbn built in algorith to evaluate the password.
 
 ---
 
@@ -99,22 +105,17 @@ If you enable `--hibp`, the tool will perform a k-anonymity query to HIBP to che
 ---
 
 ## Testing
-
-Run the included pytest tests:
-
-```bash
-pytest -q
-```
-
-Add more unit tests to cover edge cases, HIBP caching, and CLI behaviors.
+screenshot1 (without flags) <br>
+with wordlist
+with hibp
+with zxcvbn
 
 ---
 
 ## Security & Privacy Best Practices
 
 - **Never** log or persist plaintext passwords. If you store examples for debugging or telemetry, store **only hashes**.
-- For any UI (web or desktop) ensure TLS/HTTPS and do not transmit passwords to third-party services except via privacy-preserving APIs like HIBP's k-anonymity.
-- Provide an offline mode (HIBP disabled) and clearly document privacy implications for users.
+
 
 ---
 

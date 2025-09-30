@@ -12,6 +12,7 @@ import re
 import hashlib
 import requests     # optional; used only if hibp is enabled
 from typing import Tuple, List, Optional
+# from zxcvbn import zxcvbn # import later tomorrow
 
 # -------------------------
 # Helper functions
@@ -64,6 +65,8 @@ def is_keyboard_pattern(password: str) -> bool:
     if password.lower() in keyboard_chars.lower():
         return True
     return False
+
+
 # -------------------------
 # Main class
 # -------------------------
@@ -71,7 +74,7 @@ class PasswordChecker:
     def __init__(self,
                  min_length: int = 8,
                  common_wordlist: Optional[List[str]] = None,
-                 hibp_enabled: bool = False,
+                 hibp_enabled: bool = False,zxcvbn_enabled: bool = False,
                  hibp_rate_limit_sleep: float = 1.5):
         """
         common_wordlist: list of lowercase words to check for direct dictionary matches or substrings.
@@ -81,6 +84,7 @@ class PasswordChecker:
         self.min_length = min_length
         self.wordlist = set(w.lower() for w in (common_wordlist or []))
         self.hibp_enabled = hibp_enabled
+        self.zxcvbn_enabled = zxcvbn_enabled
         self.hibp_sleep = hibp_rate_limit_sleep
 
     # ---------- core checks ----------
@@ -132,6 +136,19 @@ class PasswordChecker:
         except Exception:
             # network issues: fail-safe and return not pwned (but note in result)
             return (False, 0)
+        
+    # Implementing zxcvbn for integrity checks (optional for now)
+    def _check_password_zxcvbn(self, password: str) -> List[str]:
+        """Run custom + zxcvbn checks and return results."""
+        results = {}
+
+        # --- zxcvbn check ---
+        zxcvbn_result = zxcvbn(password)
+        results["zxcvbn_score"] = zxcvbn_result["score"]
+        results["zxcvbn_feedback"] = zxcvbn_result["feedback"]
+        results["crack_times"] = zxcvbn_result["crack_times_display"]
+
+        return results
 
     # ---------- public API ----------
     def evaluate(self, password: str) -> dict:
@@ -145,6 +162,7 @@ class PasswordChecker:
             "dictionary_matches": [],
             "follows_keyboard_patterns":is_keyboard_pattern(password),
             "hibp": {"enabled": self.hibp_enabled, "pwned": False, "count": 0},
+            "zxcvbn":{"enabled": self.zxcvbn_enabled},
             "score": 0,
             "rating": "",
             "reasons": []
@@ -199,6 +217,10 @@ class PasswordChecker:
             if pwned:
                 score -= 40
                 report["reasons"].append(f"Found in breaches {count} times (HIBP)")
+                
+        if self.zxcvbn_enabled:
+            analysis = self._check_password_zxcvbn(password)
+            report["zxcvbn"]["analysis"] = analysis
 
         # normalize score into 0-100
         score = max(0, min(100, score))
