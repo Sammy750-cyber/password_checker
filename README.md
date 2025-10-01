@@ -154,4 +154,4 @@ Inspired by community password strength guidance and privacy-first practices. HI
 
 ## Credits
 
-If you enjoyed using this tool, dont forget to leave a star. Follow for more tools like this.
+If you enjoyed using this tool, don't forget to leave a star. Follow for more tools like this.
