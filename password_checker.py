@@ -12,7 +12,7 @@ import re
 import hashlib
 import requests     # optional; used only if hibp is enabled
 from typing import Tuple, List, Optional
-# from zxcvbn import zxcvbn # import later tomorrow
+from zxcvbn import zxcvbn # import later tomorrow
 
 # -------------------------
 # Helper functions

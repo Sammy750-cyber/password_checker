@@ -31,14 +31,14 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-`requirements.txt` (suggested):
+`requirements.txt`:
 ```
 requests
 pytest
 zxcvbn
 ```
 
-> The `requests` dependency is only required if you enable HIBP checking.
+> The `requests` dependency is only required if you enable HIBP checking. Make sure to install zxcvbn because it doesn't come preinstalled in python
 
 ---
 
@@ -89,26 +89,29 @@ Run the interactive CLI to evaluate a password (it will not echo the password):
 python3 main.py --wordlist small_wordlist.txt --hibp --zxcvbn
 ```
 
-include a screenshot tomorrow:::::
+![include a screenshot tomorrow:::::](screenshots/test2.png)
 
-If you enable `--hibp`, the tool will perform a k-anonymity query to HIBP to check whether the password appears in public breaches and if you enable `zxcvbn`, the tool will use zxcvbn built in algorith to evaluate the password.
+If you enable `--hibp`, the tool will perform a k-anonymity query to HIBP to check whether the password appears in public breaches and if you enable `zxcvbn`, the tool will use zxcvbn built-in in algorithm to evaluate the password and return a response which in `json` format.
 
 ---
 
 ## HIBP (HaveIBeenPwned) integration
 
 - Uses the Pwned Passwords `range` endpoint: `https://api.pwnedpasswords.com/range/{first5}`.
-- The code computes the SHA1 hash of the password locally, sends only the first 5 hex characters, and checks returned suffixes for matches.
-- To reduce repeated network lookups during bulk checks, implement caching (e.g., `requests_cache` or a simple file/sqlite cache) for SHA1 prefixes.
+- The code computes the SHA1 hash of the password locally, sends only the first 5 hex characters, and checks returned suffixes for matches. That way it ensures that your password doesn't get exposed or shared to the external sources.
 - Respect rate limits and avoid automated high-frequency queries.
 
 ---
 
 ## Testing
-screenshot1 (without flags) <br>
-with wordlist
-with hibp
-with zxcvbn
+![screenshot1 (without flags) <br>](screenshots/test_no_switch.png)
+This uses a custom algorithm to evalute the password, and returns response based on it.
+
+![with wordlist](screenshots/test_wordlist.png)
+With a custom word list specified, it checks through the wordlist for a possible match and return `True` if found and `False` otherwise.
+
+![using switches](screenshots/test2.png)
+Makes an API call to HIBP (HaveIBeenPawned) and returns response if found in data breach, `Zxcvbn` as i said earlier uses built-in algorithm to evaluate the password.
 
 ---
 
@@ -148,3 +151,7 @@ This project is provided under the MIT License. See `LICENSE` for details.
 Inspired by community password strength guidance and privacy-first practices. HIBP k-anonymity design is credited to Troy Hunt and the HaveIBeenPwned project.
 
 ---
+
+## Credits
+
+If you enjoyed using this tool, dont forget to leave a star. Follow for more tools like this.

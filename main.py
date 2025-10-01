@@ -1,4 +1,3 @@
-# cli.py
 import argparse
 from getpass import getpass
 from password_checker import PasswordChecker
@@ -11,6 +10,10 @@ def load_wordlist(path: str):
             return [w.strip() for w in f if w.strip()]
     except Exception:
         return []
+    
+# print dashes
+def print_dash(char="*"):
+    print(str(char)*30)
 
 def main():
     p = argparse.ArgumentParser(description="Password strength checker")
@@ -26,7 +29,10 @@ def main():
     checker = PasswordChecker(common_wordlist=wordlist, hibp_enabled=args.hibp,zxcvbn_enabled=args.zxcvbn)
 
     # get password without echo
+    print_dash()
+    print_dash()
     pw = getpass("Enter password to evaluate: ")
+    print_dash()
     report = checker.evaluate(pw)
 
     print("\nResult:")
@@ -35,18 +41,23 @@ def main():
     print(f"Keyboard patterns: {report["follows_keyboard_patterns"]}")
     print(f"Entropy (bits): {report['entropy_bits']}")
     print(f"Score: {report['score']} ({report['rating']})")
+    print_dash()
     if report["dictionary_matches"]:
         print("Dictionary matches:", report["dictionary_matches"])
+        print_dash("-")
     if report["hibp"]["enabled"]:
         if report["hibp"]["pwned"]:
             print(f"*** Breached: seen {report['hibp']['count']} times (HIBP) ***")
+            print_dash("-")
         else:
             print("Not found in HIBP (or network failed)")
+            print_dash("-")
 
     if report["reasons"]:
         print("Notes:")
         for r in report["reasons"]:
             print(" -", r)
+        print_dash("-")
     
     if report["zxcvbn"]["enabled"]:
         analysis = report["zxcvbn"]["analysis"]
@@ -54,6 +65,8 @@ def main():
         print(f"zxcvbn score (0-4): {analysis['zxcvbn_score']}")
         print(f"Feedback: {analysis['zxcvbn_feedback']}")
         print(f"Crack times: {analysis['crack_times']}")
+        
+    print("\n\n")
 
 if __name__ == "__main__":
     while True:
